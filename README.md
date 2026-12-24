@@ -2,9 +2,14 @@
 
 给 DeepSeek Harness 的对话窗口添一片花海。五瓣花从窗口上缘缓缓飘落，星光在花隙和暗处闪烁。在「花影」里就能切换 DSH 的深浅主题，再单独选择花色。
 
-![花影的壁纸原画，蓝紫花朵从顶部垂落，星光散布在暗色背景上](assets/preview.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/preview.png">
+  <img src="assets/huaying.gif" alt="花影月蓝配色动态预览，蓝紫色五瓣花在闪烁的星光中缓缓飘落" width="864">
+</picture>
 
-上图是未叠加界面底色的壁纸原画。安装后默认浓度为 48%，飘落速度为 0.75 倍。
+「月蓝」原画预览 · [14 秒循环动图](assets/huaying.gif) · [静态图](assets/preview.png)
+
+预览展示完整的花色和星光。安装后，壁纸默认以 48% 的浓度和 0.75 倍速播放，方便阅读对话。
 
 ## 安装
 
