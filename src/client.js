@@ -2,7 +2,13 @@ const React = require('react');
 const h = React.createElement;
 const id = 'dsh-huaying';
 const storageKey = 'dsh-huaying.preferences.v1';
-const defaults = Object.freeze({enabled:true, intensity:48, speed:75, sparkle:true, motion:'auto'});
+const defaults = Object.freeze({enabled:true, intensity:48, speed:75, sparkle:true, motion:'auto', palette:'blue'});
+const palettes = [
+  ['blue','月蓝','Moon blue','#7799eb'],
+  ['lilac','藤紫','Lilac','#b28bea'],
+  ['pink','樱粉','Sakura','#ee8eac'],
+  ['jade','青瓷','Celadon','#54bfae']
+];
 const chinese = () => !/^(en|de|fr|es|it|pt|ru|ja|ko)/i.test(document.documentElement.lang || navigator.language || 'zh');
 const say = (zh,en) => chinese() ? zh : en;
 
@@ -10,6 +16,7 @@ function normalize(raw={}) {
   const num=(k,lo,hi)=>Number.isFinite(raw?.[k]) ? Math.max(lo,Math.min(hi,Math.round(raw[k]))) : defaults[k];
   return {
     enabled: raw?.enabled !== false,
+    palette:palettes.some(([id])=>id===raw?.palette) ? raw.palette : defaults.palette,
     intensity:num('intensity',10,85),
     speed:num('speed',25,150),
     sparkle:raw?.sparkle !== false,
@@ -76,6 +83,7 @@ function install(store) {
   function sync() {
     stop();
     if(disposed || !store.current.enabled) return hide();
+    layer.dataset.palette=store.current.palette;
     layer.style.setProperty('--hy-strength',String(store.current.intensity/100));
     if(!document.hidden) raf=requestAnimationFrame(frame);
   }
@@ -107,11 +115,20 @@ function install(store) {
   };
 }
 
-function createPanel(store){
+function createPanel(store,ctx){
+  // Share the client's preference with General settings, including system mode.
+  const subscribeTheme=cb=>ctx.on('theme/change',cb);
+  const readTheme=()=>ctx.theme.getTheme().preference;
+  const readWallpaper=()=>store.current;
   return function HuayingSettings() {
-    const [s,set]=React.useState(()=>store.current);
-    React.useEffect(()=>store.subscribe(()=>set(store.current)),[]);
+    const s=React.useSyncExternalStore(store.subscribe,readWallpaper);
+    const theme=React.useSyncExternalStore(subscribeTheme,readTheme);
     const change=patch=>store.replace({...store.current,...patch});
+    const choices=(label,options,current,select,disabled=false)=>h('div',{className:'hy-motion'},
+      h('span',null,label),
+      h('div',{role:'group','aria-label':label},...options.map(([value,title,color])=>
+        h('button',{type:'button',key:value,disabled,'aria-pressed':current===value,onClick:()=>select(value)},
+          color && h('i',{'aria-hidden':true,style:{backgroundColor:color}}),title))));
     const slider=(name,label,low,high,step,output)=>h('label',{className:'hy-range'},
       h('span',null,label),h('output',null,output),
       h('input',{type:'range',min:low,max:high,step,value:s[name],disabled:!s.enabled,
@@ -121,15 +138,19 @@ function createPanel(store){
     return h('section',{className:'hy-settings'},
       h('div',{className:'hy-header'},
         h('div',null,h('h2',null,say('花影','Huaying')),
-          h('p',null,say('蓝紫色花海与星光 · 本地实时绘制','Blue blossoms and starlight, rendered locally'))),
-        h('button',{type:'button',onClick:()=>store.replace(defaults)},say('恢复默认','Reset'))),
+          h('p',null,say('界面主题与 DSH 通用设置同步，深色下星光更清晰。','The theme applies across DSH. Stars stand out in dark mode.'))),
+        h('button',{type:'button',onClick:()=>store.replace(defaults)},say('重置壁纸','Reset wallpaper'))),
       h('div',{className:'hy-card'},
+        choices(say('界面主题','App theme'),[
+          ['system',say('跟随系统','System')],['light',say('浅色','Light')],['dark',say('深色','Dark')]
+        ],theme,value=>ctx.theme.setTheme(value)),
         toggle('enabled',say('显示花海壁纸','Show wallpaper')),
+        choices(say('花朵配色','Flower color'),palettes.map(([key,zh,en,color])=>[key,say(zh,en),color]),
+          s.palette,palette=>change({palette}),!s.enabled),
         slider('intensity',say('花海浓度','Opacity'),10,85,1,s.intensity+'%'),
-        h('div',{className:'hy-motion'},h('span',null,say('动态效果','Motion')),
-          h('div',{role:'group','aria-label':say('动态效果','Motion')},
-            ...[['auto',say('跟随系统','System')],['play',say('播放','Play')],['pause',say('静止','Still')]].map(([value,title])=>
-              h('button',{type:'button',key:value,disabled:!s.enabled,'aria-pressed':s.motion===value,onClick:()=>change({motion:value})},title)))),
+        choices(say('动态效果','Motion'),[
+          ['auto',say('跟随系统','System')],['play',say('播放','Play')],['pause',say('静止','Still')]
+        ],s.motion,motion=>change({motion}),!s.enabled),
         slider('speed',say('飘落速度','Speed'),25,150,5,(s.speed/100).toFixed(2)+'×'),
         toggle('sparkle',say('星光闪烁','Twinkle'))),
       h('p',null,say('设置自动保存在当前客户端。选择「跟随系统」时，系统的「减少动态效果」会让花海静止。',
@@ -138,7 +159,7 @@ function createPanel(store){
 }
 
 exports.name=id;
-exports.inject=['slots'];
+exports.inject=['slots','theme'];
 exports.apply=function apply(ctx){
   const subscribers=new Set();
   const store={
@@ -153,5 +174,5 @@ exports.apply=function apply(ctx){
   ctx.effect(()=>install(store));
   ctx.slots.inject('settings.section',()=>ctx.slots.register({
     name:'settings.section',id,order:510,label:()=>say('花影','Huaying')
-  },createPanel(store)));
+  },createPanel(store,ctx)));
 };

@@ -1,7 +1,7 @@
 {
   "name": "dsh-huaying",
-  "version": "1.0.0",
-  "description": "花影 · Animated blue blossoms and starlight behind DeepSeek Harness conversations. Local Canvas rendering with adjustable motion and opacity.",
+  "version": "1.1.0",
+  "description": "花影 · Animated blossoms and starlight in DeepSeek Harness. Switch the app theme and adjust flower colors, motion and opacity.",
   "author": "DanZai233",
   "repository": { "type": "git", "url": "git+https://github.com/DanZai233/dsh-huaying.git" },
   "homepage": "https://github.com/DanZai233/dsh-huaying#readme",
@@ -19,7 +19,7 @@
   "files": ["lib", "assets/icon.png", "cordis.patch.yml", "src", "scripts", "README.md"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-slots"], "immediately": true }
+    "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-ui-theme"], "immediately": true }
   },
   "engines": { "dsh": ">=0.3.0-rc.4", "node": ">=22" },
   "scripts": {
