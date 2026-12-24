@@ -1,0 +1,67 @@
+/* The garden is the first painted child. Keep controls, cards and popovers on
+   their native surfaces and scope every shell override to an active garden. */
+#huaying-garden {
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:#f7f9ff;--hy-theme:.72;
+}
+body[data-ds-dark-theme] #huaying-garden {
+  background:#0c101a;--hy-theme:1;
+}
+#huaying-garden canvas {
+  display:block;width:100%;height:100%;opacity:calc(var(--hy-strength) * var(--hy-theme));
+  mask-image:linear-gradient(to bottom,#000 0%,#000d 24%,#0009 50%,#0005 100%);
+}
+body[data-huaying=active] {
+  isolation:isolate;
+  background:transparent !important;
+}
+body[data-huaying=active] #root,
+body[data-huaying=active] #root div:has(> [data-shell-overlay]),
+body[data-huaying=active] #root div:has(> [data-shell-overlay])::before,
+body[data-huaying=active] #root div:has(> [data-shell-overlay]) > :is(div:has(+ [data-rightbar-col]), [data-rightbar-col], [data-shell-bottom]),
+body[data-huaying=active] #root div:has(> [data-shell-overlay]) > div:has(+ [data-rightbar-col]) :is([data-phase=hero],[data-phase=active],[data-phase=settling]):not([contenteditable]),
+body[data-huaying=active] #root [data-rightbar-col] [data-dockkit-host=dock] > [data-dockkit-content] {
+  background:transparent !important;
+}
+body[data-huaying=active] #root div:has(> [data-shell-overlay]):not([data-sidebar-drawer]) > div:has(+ div + [data-rightbar-col]) {
+  --dsw-specific-sidebar-tint:transparent !important;
+  --dsw-specific-sidebar-fill:transparent !important;
+  background:transparent !important;
+}
+/* Let a previous skin return on disable without changing its preferences. */
+body[data-huaying=active] :is(#__open-sea-skin__,#dsh-wallpaper-engine-layer,#dsh-wallpaper-engine-scrim) {
+  display:none !important;
+}
+.hy-settings {box-sizing:border-box;max-width:760px;margin:auto;padding:20px 24px;font:inherit;color:inherit;--hy-accent:#516cca;--hy-border:color-mix(in srgb,currentColor 13%,transparent)}
+body[data-ds-dark-theme] .hy-settings{--hy-accent:#98b0ff}
+.hy-settings h2{margin:0;font-size:20px;line-height:1.45;font-weight:600}
+.hy-settings p{margin:6px 0;font-size:13px;opacity:.7;line-height:1.6}
+.hy-header,.hy-motion,.hy-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hy-settings button{background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:13px;line-height:1.5;border:1px solid var(--hy-border);padding:5px 11px;border-radius:8px}
+.hy-settings button:hover{background:color-mix(in srgb,var(--hy-accent) 9%,transparent)}
+.hy-settings button[aria-pressed=true]{background:color-mix(in srgb,var(--hy-accent) 18%,transparent);color:var(--hy-accent);font-weight:550}
+.hy-settings :disabled{opacity:.52;cursor:default}
+.hy-settings :focus-visible{outline:2px solid var(--hy-accent);outline-offset:3px}
+.hy-card {margin:18px 0 12px;border:1px solid var(--hy-border);border-radius:15px;padding:0 20px}
+.hy-card>label,.hy-card>.hy-motion{padding:18px 0;font-size:14px}
+.hy-card>*+*{border-top:1px solid var(--hy-border)}
+.hy-card input{accent-color:var(--hy-accent);margin:0;cursor:pointer}
+.hy-card input[type=checkbox] {
+  appearance:none;width:34px;height:20px;border-radius:20px;
+  background:color-mix(in srgb,currentColor 23%,transparent);
+  padding:3px;box-sizing:border-box;border:0;transition:background .16s;
+}
+.hy-card input[type=checkbox]::before {
+  content:"";width:14px;height:14px;border-radius:50%;display:block;
+  background:#fff;box-shadow:0 1px 3px #0002;transition:transform .16s;
+}
+.hy-card input[type=checkbox]:checked{background:var(--hy-accent)}
+.hy-card input[type=checkbox]:checked::before{transform:translateX(14px)}
+@media (prefers-reduced-motion:reduce) {
+  .hy-card input[type=checkbox],.hy-card input[type=checkbox]::before{transition:none}
+}
+.hy-range{display:grid;grid-template-columns:1fr auto;gap:13px}
+.hy-range input{appearance:auto;grid-column:1/-1;width:100%}
+.hy-range output{font-variant-numeric:tabular-nums;color:var(--hy-accent)}
+.hy-motion>div{display:flex;gap:4px;flex-wrap:wrap}
+.hy-motion button{border:0}
